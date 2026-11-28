@@ -6,6 +6,7 @@ import { CalculatorForm } from '../features/calculator/components/CalculatorForm
 import { EMIResultCard } from '../features/calculator/components/EMIResultCard';
 import { AmortizationTable } from '../features/calculator/components/AmortizationTable';
 import { useCalculator } from '../features/calculator/useCalculator';
+import { TvcSection } from '../features/promo/TvcSection';
 
 // Recharts is large; load the chart only once there is a result to show.
 const PrincipalInterestChart = lazy(() =>
@@ -83,6 +84,8 @@ export function CalculatorPage() {
           </aside>
         </div>
       </div>
+
+      <TvcSection />
     </>
   );
 }

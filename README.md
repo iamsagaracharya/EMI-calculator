@@ -38,6 +38,7 @@ npm run preview    # serve the production build locally → http://localhost:417
 | Copy summary, Share (Web Share API → clipboard fallback), Print | `utils/share.ts` |
 | Reset, Recalculate, "inputs changed" notice | `useCalculator.ts` |
 | About, Privacy, Disclaimer, Contact, 404 pages | `pages/StaticPages.tsx` |
+| 60-second promo video (TVC) on the home page with Download button | `features/promo/TvcSection.tsx`, `public/media/`, generator `scripts/tvc/make_tvc.py` |
 | SEO title/description per page, Open Graph tags, favicon, web manifest, robots.txt | `index.html`, `public/` |
 
 ## Tech stack
