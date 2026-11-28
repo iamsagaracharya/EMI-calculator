@@ -271,3 +271,9 @@ Edit the `VO` list (voiceover lines + start times) or the `scene_*` functions to
 
 - Initialized git repo (branch `main`) and made the initial commit.
 - Created private GitHub repo https://github.com/iamsagaracharya/EMI-calculator and pushed.
+
+## 2026-11-28 — GitHub Pages deployment
+
+- Made repo public; set Vite `base` to `/EMI-calculator/`, router basename, relative manifest paths.
+- Build copies index.html to 404.html for SPA deep links.
+- Added `.github/workflows/deploy.yml` (test, build, deploy on push to main).
