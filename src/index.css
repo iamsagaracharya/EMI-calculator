@@ -1,0 +1,95 @@
+@import 'tailwindcss';
+
+/* Design tokens — use these (bg-primary, text-muted, …) instead of raw colors. */
+@theme {
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  --color-primary: #12335b;
+  --color-primary-hover: #0c2442;
+  --color-primary-soft: #e8eef6;
+  --color-accent: #16a34a;
+  --color-accent-strong: #15803d;
+  --color-accent-soft: #ecfdf3;
+  --color-bg: #f7f9fc;
+  --color-surface: #ffffff;
+  --color-text: #182230;
+  --color-muted: #667085;
+  --color-border: #e4e7ec;
+  --color-error: #b42318;
+  --color-error-soft: #fef3f2;
+
+  /* Chart series — validated for CVD separation (see README). */
+  --color-series-principal: #1f5fad;
+  --color-series-interest: #e0891a;
+
+  --radius-card: 1rem;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-bg text-text font-sans antialiased;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-series-principal);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .card {
+    @apply rounded-[var(--radius-card)] border border-border bg-surface shadow-sm;
+  }
+  .btn-primary {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 bg-primary text-white hover:bg-primary-hover;
+  }
+  .btn-secondary {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-border bg-surface text-text hover:bg-bg;
+  }
+  .input {
+    @apply block min-h-11 w-full rounded-lg border border-border bg-surface px-3 text-base text-text placeholder:text-muted/70 focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none aria-[invalid=true]:border-error aria-[invalid=true]:ring-error/20;
+  }
+  .prose-page h2 {
+    @apply mt-8 mb-2 text-lg font-semibold text-primary;
+  }
+  .prose-page p,
+  .prose-page li {
+    @apply leading-relaxed text-text/90;
+  }
+  .prose-page p {
+    @apply mb-3;
+  }
+  .prose-page ul {
+    @apply mb-3 list-disc space-y-1 pl-5;
+  }
+  .prose-page a {
+    @apply font-medium text-primary underline underline-offset-2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  header,
+  footer,
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: white;
+  }
+  .card {
+    box-shadow: none;
+    break-inside: avoid;
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "name": "EMI Nepal — Loan EMI Calculator",
+  "short_name": "EMI Nepal",
+  "description": "Calculate monthly loan installments in NPR.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F7F9FC",
+  "theme_color": "#12335B",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

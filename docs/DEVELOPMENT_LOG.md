@@ -1,0 +1,202 @@
+# EMI Nepal — Development Log
+
+This document records every step taken to build the EMI Nepal MVP from the plan in
+[`EMI_Nepal_Web_App_Detailed_Plan.md`](../EMI_Nepal_Web_App_Detailed_Plan.md): what was done, the commands run,
+the decisions made and why, problems hit, and how they were solved. Add a new dated section for each future
+session.
+
+---
+
+## Session 1 — 28 November 2026: Phase 1 MVP
+
+### Summary
+
+Built the full Phase 1 MVP (plan §4, milestones 1–6) plus several Phase 1.1 items (SEO metadata, favicon,
+manifest, print view). Result: 79 passing tests, clean type-check, clean lint, production build verified.
+
+| Plan milestone | Status |
+|---|---|
+| M1 Project foundation | Done |
+| M2 Calculation core + tests | Done |
+| M3 Calculator form | Done |
+| M4 Results, chart, copy/share | Done |
+| M5 Amortization schedule | Done |
+| M6 Supporting pages & polish | Done (contact email is a placeholder) |
+| M7 Deploy & launch | Not started — needs your GitHub/Vercel account and domain |
+| M8 PWA & Phase 2 | Not started (manifest added; no service worker yet) |
+
+---
+
+### Step 1 — Inspect the environment
+
+```bash
+ls -la; node -v; npm -v; git --version
+```
+
+Found: folder contained only the plan; Node v23.11.0, npm 10.9.2, git 2.39.5. Not a git repository.
+
+### Step 2 — Scaffold React + TypeScript + Vite (Milestone 1)
+
+`create-vite` won't scaffold into a non-empty folder without prompting, so it was generated in a temp folder and
+moved up:
+
+```bash
+npm create vite@6.5.0 emi-tmp -- --template react-ts --no-interactive
+mv emi-tmp/* emi-tmp/.gitignore . && rmdir emi-tmp
+```
+
+Then: renamed the package to `emi-nepal`, deleted the template demo files (`App.tsx`, `App.css`, `assets/`,
+`vite.svg`).
+
+### Step 3 — Install dependencies
+
+Exact versions pinned to stable releases:
+
+```bash
+npm install
+npm install react-router-dom@7.6.2 lucide-react@0.515.0 recharts@3.1.0
+npm install -D tailwindcss@4.1.10 @tailwindcss/vite@4.1.10 vitest@3.2.4 jsdom@26.1.0 \
+  @testing-library/react@16.3.0 @testing-library/user-event@14.6.1 \
+  @testing-library/jest-dom@6.6.3 @testing-library/dom@10.4.0
+```
+
+Result: 0 vulnerabilities.
+
+**Decision — no React Hook Form / Zod.** The plan lists them as "Recommended", and also says "do not add
+unnecessary packages". With four inputs, plain `useState` + a pure `validateLoanInput()` is less code, has no
+extra bundle weight, and validation is unit-testable without React. Revisit for the Phase 2 comparison form.
+
+**Decision — Tailwind v4** via the `@tailwindcss/vite` plugin (no `tailwind.config.js`; tokens live in CSS
+`@theme`).
+
+### Step 4 — Calculation core (Milestone 2)
+
+Files in `src/services/emi/` — pure TypeScript, no React imports:
+
+| File | Contents |
+|---|---|
+| `types.ts` | `LoanInput`, `LoanType`, `EMIResult`, `AmortizationRow`, `YearSummary`, validation types (per plan §8) |
+| `limits.ts` | Max Rs. 100 crore, rate 0–100%, term 1–480 months |
+| `validation.ts` | `validateLoanInput()` — field-level messages |
+| `emiCalculator.ts` | `monthlyRate`, `calculateRawEMI`, `calculateEMI`, `calculateLoan`, `calculateTotalInterest`, `calculateTotalPayment` |
+| `amortization.ts` | `generateAmortizationSchedule`, `summarizeByYear` |
+
+**Decisions**
+
+- *Zero principal policy:* rejected with a validation error (plan §14 asked to choose "reject or return zero").
+- *Fractional months:* rejected; but `1.5 years` converts cleanly to 18 months and is accepted.
+- *Rounding convention* (plan §8 asked to choose and document one): money tracked as integer paisa; EMI and
+  monthly interest rounded to paisa; final installment adjusted so balance is exactly 0; **totals summed from
+  the schedule** so they always reconcile with it. Documented in README.
+- Invalid input passed directly to calculation functions throws `RangeError` (defensive; the UI validates first).
+
+**Verification of reference values.** Computed independently with Node before writing tests:
+
+```bash
+node -e 'const emi=(P,R,n)=>{const r=R/1200;const g=(1+r)**n;return P*r*g/(g-1)}; ...'
+# 43391.1617  44424.3943  73376.4574  20637.2327
+```
+
+These match commonly published values (e.g. Rs. 5 lakh @ 12% / 12 months = 44,424.39; Rs. 1 crore @ 8% / 30 years
+= 73,376.46). The plan's example "≈ 43,391" for Rs. 50 lakh @ 8.5% / 20 years is confirmed: 43,391.16.
+
+### Step 5 — Utilities
+
+| File | Purpose |
+|---|---|
+| `utils/currency.ts` | `formatNPR` (custom Nepali grouping — does **not** depend on browser locale data, per plan §9), `formatCompactNPR` (thousand / lakh / crore), `groupNepali` |
+| `utils/inputParser.ts` | `parseAmount` (handles `Rs.`, `NPR`, commas, `lakh`, `crore`, `cr`, `k`…), `parseDecimal`, `toTermMonths` |
+| `utils/tenure.ts` | `formatTenure(18)` → "1 year 6 months" |
+| `utils/share.ts` | `buildShareText` from real results, `copyToClipboard` (with legacy fallback), `shareText` (Web Share API → clipboard) |
+
+### Step 6 — Tests and first run
+
+Added `src/test/setup.ts` (jest-dom matchers, cleanup, `ResizeObserver` stub for Recharts) and Vitest config in
+`vite.config.ts`. Added scripts `test` and `test:watch`.
+
+**Problem:** 1 of 71 tests failed — "final payment within Rs. 1 of EMI" got Rs. 1.04 on the 240-month loan.
+**Cause:** not a bug; paisa-rounding of interest each month accumulates over 240 months.
+**Fix:** tolerance changed to a principled bound of Rs. 0.01 × number of months. The README explains it and the
+UI shows the final installment when it differs.
+
+### Step 7 — Design tokens and app shell
+
+- `src/index.css`: palette from plan §7 as Tailwind `@theme` tokens, `.card` / `.btn-primary` / `.btn-secondary`
+  / `.input` component classes, focus ring, reduced-motion rule, print stylesheet.
+- **Problem:** Tailwind v4 cannot `@apply` a custom class (`.btn`) inside another. **Fix:** inlined the base
+  button utilities into each button class.
+- Chart colors (`#1F5FAD` principal, `#E0891A` interest) were checked with a colorblind-safety palette validator:
+  all checks pass (CVD ΔE 29.5). Amber has < 3:1 contrast on white, so the chart always carries direct text
+  labels and the schedule table provides the data in text.
+- Layout: sticky header with mobile hamburger menu, skip link, footer links, scroll-to-top on route change.
+- `usePageMeta` hook sets a unique title/description per route.
+
+### Step 8 — Calculator UI (Milestones 3–5)
+
+- `useCalculator.ts`: holds raw strings, converts to a typed `LoanInput`, validates, calculates, tracks whether
+  results are stale after inputs change, resets.
+- `CalculatorForm.tsx`: loan-type chips, amount (with live "50 lakh" hint), rate + presets, tenure + Years/Months
+  toggle + presets, Calculate/Recalculate and Reset.
+- `EMIResultCard.tsx`: large EMI, principal / total interest / total repayment, final-installment rounding note,
+  Copy / Share / Print with a live status message.
+- `PrincipalInterestChart.tsx`: part-to-whole bar with direct labels and %; yearly stacked bar chart (Recharts)
+  with tooltip and legend.
+- `AmortizationTable.tsx`: collapsible, monthly/yearly toggle, sticky header, horizontal + vertical scroll on mobile.
+- Loan-type presets (`loanTypes.ts`) set an illustrative amount and term only — **no interest rates**, to avoid
+  implying lender rates (plan §9).
+
+**Decision — Calculate button, not live calculation.** The plan specifies Calculate/Recalculate. After the first
+calculation, editing an input dims the result and shows "Inputs changed — press Recalculate", so stale numbers
+are never mistaken for current ones. On mobile, results scroll into view after calculating.
+
+### Step 9 — Pages, routing, static assets (Milestone 6)
+
+- Routes: `/`, `/about`, `/privacy`, `/disclaimer`, `/contact`, `*` (404).
+- Disclaimer uses the exact wording from plan §9. Privacy page states no data collection, no analytics.
+- `index.html`: SEO title/description, theme color, Open Graph tags, Inter font.
+- `public/`: `favicon.svg`, `manifest.webmanifest`, `robots.txt`. `vercel.json`: SPA rewrite.
+
+### Step 10 — Component tests, build, lint
+
+`src/pages/CalculatorPage.test.tsx` covers: default calculation, empty-field errors, negative rate, "12 lakh" +
+months + 0%, stale/recalculate, reset, schedule open/close (241 rows), copy to clipboard, loan-type preset.
+
+**Problem:** tests passed but logged `window.matchMedia is not a function` (jsdom lacks it).
+**Fix:** `window.matchMedia?.(...)` — also protects very old browsers.
+
+**Problem:** production JS bundle was 680 kB (Vite warning >500 kB) because of Recharts.
+**Fix:** lazy-load the chart with `React.lazy` + `Suspense`. Main bundle now 338 kB (107 kB gzip); chart chunk
+loads only after the first calculation.
+
+Final verification:
+
+```bash
+npm test        # 3 files, 79 tests passed, 0 errors
+npm run build   # tsc + vite build OK
+npm run lint    # no issues
+npx vite preview --port 4173 && curl http://localhost:4173/   # 200, correct <title>
+```
+
+### Not done / needs you
+
+1. **Visual check in a real browser and on phones** — run `npm run dev` and try it; automated tests don't check
+   appearance.
+2. **Contact email** — placeholder `hello@example.com` in `src/pages/StaticPages.tsx`.
+3. **Git + deploy** — repository not created or committed yet; Vercel and domain need your accounts.
+4. **Canonical URL, `og:url`, sitemap** — need the final domain.
+5. **PNG app icons** (192/512) and a service worker for offline/PWA (Milestone 8).
+
+### Files created or changed
+
+```
+index.html  vite.config.ts  package.json  vercel.json  README.md  docs/DEVELOPMENT_LOG.md
+public/favicon.svg  public/manifest.webmanifest  public/robots.txt
+src/main.tsx  src/index.css  src/app/router.tsx  src/test/setup.ts
+src/components/usePageMeta.ts  src/components/layout/{Header,Footer,Layout,Logo}.tsx
+src/features/calculator/{useCalculator,loanTypes}.ts
+src/features/calculator/components/{CalculatorForm,EMIResultCard,PrincipalInterestChart,AmortizationTable}.tsx
+src/pages/{CalculatorPage,StaticPages}.tsx  src/pages/CalculatorPage.test.tsx
+src/services/emi/{index,types,limits,validation,emiCalculator,amortization}.ts  src/services/emi/emiCalculator.test.ts
+src/utils/{currency,inputParser,tenure,share}.ts  src/utils/utils.test.ts
+Removed template files: src/App.tsx, src/App.css, src/assets/, public/vite.svg
+```

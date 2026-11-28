@@ -1,0 +1,198 @@
+import type { FormEvent } from 'react';
+import { Calculator, RotateCcw } from 'lucide-react';
+import type { LoanInput, LoanType, ValidationErrors } from '../../../services/emi';
+import { formatCompactNPR } from '../../../utils/currency';
+import { formatTenure } from '../../../utils/tenure';
+import type { TenureUnit } from '../../../utils/inputParser';
+import { LOAN_TYPE_LABELS, LOAN_TYPES } from '../loanTypes';
+import type { FormValues } from '../useCalculator';
+
+interface Props {
+  values: FormValues;
+  errors: ValidationErrors;
+  input: LoanInput;
+  hasResult: boolean;
+  onChange: <K extends keyof FormValues>(key: K, value: FormValues[K]) => void;
+  onLoanTypeChange: (t: LoanType) => void;
+  onSubmit: () => void;
+  onReset: () => void;
+}
+
+const RATE_PRESETS = ['7', '8', '9', '10', '12'];
+const YEAR_PRESETS = [1, 3, 5, 10, 15, 20, 25, 30];
+
+function FieldError({ id, message }: { id: string; message?: string }) {
+  if (!message) return null;
+  return (
+    <p id={id} role="alert" className="mt-1.5 text-sm font-medium text-error">
+      {message}
+    </p>
+  );
+}
+
+const chip = (active: boolean) =>
+  `min-h-9 rounded-full border px-3 text-sm font-medium transition-colors ${
+    active
+      ? 'border-primary bg-primary text-white'
+      : 'border-border bg-surface text-text hover:border-primary/40'
+  }`;
+
+export function CalculatorForm({ values, errors, input, hasResult, onChange, onLoanTypeChange, onSubmit, onReset }: Props) {
+  const handleSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    onSubmit();
+  };
+
+  const amountHint =
+    Number.isFinite(input.principal) && input.principal > 0 ? formatCompactNPR(input.principal) : 'e.g. 50,00,000 or "50 lakh"';
+  const tenureHint =
+    Number.isInteger(input.termMonths) && input.termMonths > 0 ? `${input.termMonths} monthly installments` : '';
+
+  return (
+    <form onSubmit={handleSubmit} noValidate className="card p-5 md:p-6" aria-labelledby="form-title">
+      <h2 id="form-title" className="mb-5 text-lg font-semibold text-primary">
+        Loan details
+      </h2>
+
+      <fieldset className="mb-5">
+        <legend className="mb-2 text-sm font-medium">Loan type</legend>
+        <div className="flex flex-wrap gap-2">
+          {LOAN_TYPES.map((t) => (
+            <button
+              key={t}
+              type="button"
+              aria-pressed={values.loanType === t}
+              className={chip(values.loanType === t)}
+              onClick={() => onLoanTypeChange(t)}
+            >
+              {LOAN_TYPE_LABELS[t].replace(' loan', '')}
+            </button>
+          ))}
+        </div>
+      </fieldset>
+
+      <div className="mb-5">
+        <label htmlFor="amount" className="mb-1.5 block text-sm font-medium">
+          Loan amount (NPR)
+        </label>
+        <div className="relative">
+          <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-muted">Rs.</span>
+          <input
+            id="amount"
+            name="amount"
+            className="input pl-11 tabular-nums"
+            inputMode="decimal"
+            autoComplete="off"
+            value={values.amount}
+            onChange={(e) => onChange('amount', e.target.value)}
+            aria-invalid={!!errors.principal}
+            aria-describedby={errors.principal ? 'amount-error' : 'amount-hint'}
+          />
+        </div>
+        {errors.principal ? (
+          <FieldError id="amount-error" message={errors.principal} />
+        ) : (
+          <p id="amount-hint" className="mt-1.5 text-sm text-muted">{amountHint}</p>
+        )}
+      </div>
+
+      <div className="mb-5">
+        <label htmlFor="rate" className="mb-1.5 block text-sm font-medium">
+          Annual interest rate (% per year)
+        </label>
+        <div className="relative">
+          <input
+            id="rate"
+            name="rate"
+            className="input pr-10 tabular-nums"
+            inputMode="decimal"
+            autoComplete="off"
+            value={values.rate}
+            onChange={(e) => onChange('rate', e.target.value)}
+            aria-invalid={!!errors.annualInterestRate}
+            aria-describedby={errors.annualInterestRate ? 'rate-error' : undefined}
+          />
+          <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-muted">%</span>
+        </div>
+        <FieldError id="rate-error" message={errors.annualInterestRate} />
+        <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Quick rate presets">
+          {RATE_PRESETS.map((r) => (
+            <button key={r} type="button" className={chip(values.rate === r)} onClick={() => onChange('rate', r)}>
+              {r}%
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="mb-6">
+        <label htmlFor="tenure" className="mb-1.5 block text-sm font-medium">
+          Loan tenure
+        </label>
+        <div className="flex gap-2">
+          <input
+            id="tenure"
+            name="tenure"
+            className="input tabular-nums"
+            inputMode="decimal"
+            autoComplete="off"
+            value={values.tenure}
+            onChange={(e) => onChange('tenure', e.target.value)}
+            aria-invalid={!!errors.termMonths}
+            aria-describedby={errors.termMonths ? 'tenure-error' : tenureHint ? 'tenure-hint' : undefined}
+          />
+          <div role="radiogroup" aria-label="Tenure unit" className="flex shrink-0 rounded-lg border border-border p-1">
+            {(['years', 'months'] as TenureUnit[]).map((u) => (
+              <button
+                key={u}
+                type="button"
+                role="radio"
+                aria-checked={values.tenureUnit === u}
+                onClick={() => onChange('tenureUnit', u)}
+                className={`rounded-md px-3 text-sm font-medium capitalize ${
+                  values.tenureUnit === u ? 'bg-primary text-white' : 'text-muted hover:text-text'
+                }`}
+              >
+                {u}
+              </button>
+            ))}
+          </div>
+        </div>
+        {errors.termMonths ? (
+          <FieldError id="tenure-error" message={errors.termMonths} />
+        ) : (
+          tenureHint && (
+            <p id="tenure-hint" className="mt-1.5 text-sm text-muted">
+              {formatTenure(input.termMonths)} · {tenureHint}
+            </p>
+          )
+        )}
+        <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Quick tenure presets in years">
+          {YEAR_PRESETS.map((y) => (
+            <button
+              key={y}
+              type="button"
+              className={chip(values.tenureUnit === 'years' && values.tenure === String(y))}
+              onClick={() => {
+                onChange('tenure', String(y));
+                onChange('tenureUnit', 'years');
+              }}
+            >
+              {y}y
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="flex gap-3">
+        <button type="submit" className="btn-primary flex-1">
+          <Calculator size={18} aria-hidden="true" />
+          {hasResult ? 'Recalculate' : 'Calculate EMI'}
+        </button>
+        <button type="button" className="btn-secondary" onClick={onReset}>
+          <RotateCcw size={18} aria-hidden="true" />
+          Reset
+        </button>
+      </div>
+    </form>
+  );
+}
