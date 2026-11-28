@@ -1,11 +1,12 @@
 import type { FormEvent } from 'react';
 import { Calculator, RotateCcw } from 'lucide-react';
-import type { LoanInput, LoanType, ValidationErrors } from '../../../services/emi';
+import { LIMITS, type LoanInput, type LoanType, type ValidationErrors } from '../../../services/emi';
 import { formatCompactNPR } from '../../../utils/currency';
 import { formatTenure } from '../../../utils/tenure';
 import type { TenureUnit } from '../../../utils/inputParser';
 import { LOAN_TYPE_LABELS, LOAN_TYPES } from '../loanTypes';
 import type { FormValues } from '../useCalculator';
+import { RangeSlider } from './RangeSlider';
 
 interface Props {
   values: FormValues;
@@ -18,8 +19,8 @@ interface Props {
   onReset: () => void;
 }
 
-const RATE_PRESETS = ['7', '8', '9', '10', '12'];
-const YEAR_PRESETS = [1, 3, 5, 10, 15, 20, 25, 30];
+/** Slider covers common rates; any rate up to the validation limit can still be typed. */
+const RATE_SLIDER = { min: 0, max: 20, step: 0.05 };
 
 function FieldError({ id, message }: { id: string; message?: string }) {
   if (!message) return null;
@@ -115,13 +116,16 @@ export function CalculatorForm({ values, errors, input, hasResult, onChange, onL
           <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-muted">%</span>
         </div>
         <FieldError id="rate-error" message={errors.annualInterestRate} />
-        <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Quick rate presets">
-          {RATE_PRESETS.map((r) => (
-            <button key={r} type="button" className={chip(values.rate === r)} onClick={() => onChange('rate', r)}>
-              {r}%
-            </button>
-          ))}
-        </div>
+        <RangeSlider
+          id="rate-slider"
+          label="Annual interest rate slider"
+          min={RATE_SLIDER.min}
+          max={RATE_SLIDER.max}
+          step={RATE_SLIDER.step}
+          value={input.annualInterestRate}
+          onChange={(v) => onChange('rate', String(Math.round(v * 100) / 100))}
+          format={(v) => `${v}%`}
+        />
       </div>
 
       <div className="mb-6">
@@ -166,21 +170,16 @@ export function CalculatorForm({ values, errors, input, hasResult, onChange, onL
             </p>
           )
         )}
-        <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Quick tenure presets in years">
-          {YEAR_PRESETS.map((y) => (
-            <button
-              key={y}
-              type="button"
-              className={chip(values.tenureUnit === 'years' && values.tenure === String(y))}
-              onClick={() => {
-                onChange('tenure', String(y));
-                onChange('tenureUnit', 'years');
-              }}
-            >
-              {y}y
-            </button>
-          ))}
-        </div>
+        <RangeSlider
+          id="tenure-slider"
+          label={`Loan tenure slider in ${values.tenureUnit}`}
+          min={1}
+          max={values.tenureUnit === 'years' ? LIMITS.maxTermMonths / 12 : LIMITS.maxTermMonths}
+          step={1}
+          value={Number(values.tenure)}
+          onChange={(v) => onChange('tenure', String(v))}
+          format={(v) => (values.tenureUnit === 'years' ? `${v} yr` : `${v} mo`)}
+        />
       </div>
 
       <div className="flex gap-3">

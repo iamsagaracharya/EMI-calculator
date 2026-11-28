@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { CalculatorPage } from './CalculatorPage';
@@ -38,7 +38,7 @@ describe('CalculatorPage', () => {
 
   it('rejects a negative rate', async () => {
     const user = setup();
-    const rate = screen.getByLabelText(/annual interest rate/i);
+    const rate = screen.getByRole('textbox', { name: /annual interest rate/i });
     await user.clear(rate);
     await user.type(rate, '-2');
     await user.click(calcButton());
@@ -50,10 +50,10 @@ describe('CalculatorPage', () => {
     const amount = screen.getByLabelText(/loan amount/i);
     await user.clear(amount);
     await user.type(amount, '12 lakh');
-    const rate = screen.getByLabelText(/annual interest rate/i);
+    const rate = screen.getByRole('textbox', { name: /annual interest rate/i });
     await user.clear(rate);
     await user.type(rate, '0');
-    const tenure = screen.getByLabelText(/loan tenure/i);
+    const tenure = screen.getByRole('textbox', { name: /loan tenure/i });
     await user.clear(tenure);
     await user.type(tenure, '60');
     await user.click(screen.getByRole('radio', { name: /months/i }));
@@ -103,5 +103,25 @@ describe('CalculatorPage', () => {
     await user.click(screen.getByRole('button', { name: 'Bike' }));
     expect(screen.getByLabelText(/loan amount/i)).toHaveValue('3,00,000');
     expect(screen.getByRole('button', { name: 'Bike' })).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('sliders update the rate and tenure inputs, and typing moves the sliders', async () => {
+    const user = setup();
+    const rateSlider = screen.getByRole('slider', { name: /interest rate slider/i });
+    fireEvent.change(rateSlider, { target: { value: '11.5' } });
+    expect(screen.getByRole('textbox', { name: /annual interest rate/i })).toHaveValue('11.5');
+
+    const tenureSlider = screen.getByRole('slider', { name: /tenure slider in years/i });
+    expect(tenureSlider).toHaveAttribute('max', '40');
+    fireEvent.change(tenureSlider, { target: { value: '15' } });
+    expect(screen.getByRole('textbox', { name: /loan tenure/i })).toHaveValue('15');
+
+    const rate = screen.getByRole('textbox', { name: /annual interest rate/i });
+    await user.clear(rate);
+    await user.type(rate, '9.25');
+    expect(rateSlider).toHaveValue('9.25');
+
+    await user.click(screen.getByRole('radio', { name: /months/i }));
+    expect(screen.getByRole('slider', { name: /tenure slider in months/i })).toHaveAttribute('max', '480');
   });
 });

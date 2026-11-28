@@ -299,3 +299,24 @@ had nothing to play and the "download" saved an error response instead of the MP
 recognised as a valid MP4. 79 tests pass, build and lint clean.
 
 **Rule for future code:** never hard-code `/…` URLs for files in `public/`; prefix with `import.meta.env.BASE_URL`.
+
+---
+
+## Session 4 — 28 November 2026: Sliders for interest rate and tenure
+
+**Request:** a sliding bar to select the interest rate (%) and the tenure (years).
+
+**Changes**
+- New `src/features/calculator/components/RangeSlider.tsx`: native `<input type="range">` (keyboard and screen-reader
+  accessible, `aria-valuetext` reads "8.5%" / "20 yr"), min/max labels underneath.
+- `CalculatorForm.tsx`: the quick-preset chip rows were replaced by sliders.
+  - **Rate slider:** 0–20%, step 0.05. Rates above 20% (up to the 100% validation limit) can still be typed;
+    the slider then sits at its maximum.
+  - **Tenure slider:** follows the Years/Months toggle — 1–40 years or 1–480 months (`LIMITS.maxTermMonths`).
+  - Slider and text box share one value: dragging updates the box, typing moves the slider.
+- `src/index.css`: `.range-slider` styles — navy filled track up to the thumb (`--fill`), large thumb for touch,
+  Chrome/Safari and Firefox variants, visible focus ring.
+- Tests: added a slider test (drag → input updates, type → slider moves, max switches 40 ↔ 480). Existing tests
+  now query inputs by role `textbox`, because "Annual interest rate" also matches the slider's label.
+
+**Verified:** 80 tests pass, lint and build clean.

@@ -29,8 +29,8 @@ npm run preview    # serve the production build locally → http://localhost:417
 |---|---|
 | Loan-type chips (Home, Car, Bike, Personal, Business, Education, EV, Other) with illustrative starting values | `CalculatorForm.tsx`, `loanTypes.ts` |
 | Loan amount input accepting `5000000`, `50,00,000`, `Rs. 50,00,000`, `50 lakh`, `1.5 crore`, `75k` | `utils/inputParser.ts` |
-| Annual rate input with quick presets (7–12%) | `CalculatorForm.tsx` |
-| Tenure in years or months with quick presets (1–30 years) | `CalculatorForm.tsx` |
+| Annual rate input + slider (0–20%, 0.05 steps; higher rates can be typed) | `CalculatorForm.tsx`, `RangeSlider.tsx` |
+| Tenure in years or months + slider (1–40 years / 1–480 months) | `CalculatorForm.tsx`, `RangeSlider.tsx` |
 | Validation with messages tied to inputs (`aria-describedby`, `aria-invalid`) | `services/emi/validation.ts` |
 | Monthly EMI, principal, total interest, total repayment (with lakh/crore labels) | `EMIResultCard.tsx` |
 | Principal vs interest bar + yearly stacked chart | `PrincipalInterestChart.tsx` |
