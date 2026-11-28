@@ -5,6 +5,7 @@ import { Logo } from './Logo';
 
 const NAV = [
   { to: '/', label: 'Calculator', end: true },
+  { to: '/converters', label: 'Land Converter' },
   { to: '/about', label: 'About' },
   { to: '/disclaimer', label: 'Disclaimer' },
   { to: '/contact', label: 'Contact' },

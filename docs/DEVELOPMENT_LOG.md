@@ -336,3 +336,45 @@ recognised as a valid MP4. 79 tests pass, build and lint clean.
 - Slider and input remain in sync in both directions.
 
 **Verified:** 80 tests pass, lint and build clean.
+
+---
+
+## Session 6 — 28 November 2026: Nepali land measurement converters
+
+**Request:** implement `nepali_land_converter_implementation_plan.md`; list a button for each converter on the
+main page, and open each converter on its own page through a link.
+
+### Conversion core — `src/services/land/landConverter.ts`
+- TypeScript version of the plan's module (§5): `SQFT_PER` constants, `toSquareFeet`, `rapdToSquareFeet`,
+  `bkdToSquareFeet`, `convertFromSquareFeet`, `convertEverywhere`, `convertUnit`, `buildLandShareText`.
+- **Change from the plan's code:** compound breakdowns are computed in whole hundredths of a Daam / Dhur
+  instead of with `%` on floating-point square feet. This makes boundary values roll over exactly
+  (5,476 sq. ft. → `1-0-0-0`, 72,900 → `1-0-0`, 5,475.999999 → `1-0-0-0`) without the separate
+  normalisation step.
+- Negative or invalid input is treated as 0 (and the field shows "Enter a positive number").
+- 18 unit tests: every constant, hierarchy ratios (16/4/4, 20/20), plan §3 matrix values, plan §6 boundary QA,
+  mixed compound values, share text.
+
+### Converters (`src/features/land/converters.ts`)
+| Slug | Type |
+|---|---|
+| `all-units` | Mode A — any unit → all 9 units |
+| `ropani-aana-paisa-daam` | Mode B — hilly compound input |
+| `bigha-kattha-dhur` | Mode B — terai compound input |
+| `land-price-to-emi` | §4.1 valuation bridge — area × rate → total → "Calculate EMI for this amount" |
+| 12 pairs, e.g. `ropani-to-sqft`, `aana-to-sqm`, `bigha-to-ropani`, `kattha-to-aana`, `sqm-to-sqft` | Two-way quick converter with swap |
+
+### UI
+- `ConverterButtons.tsx` — button grid (4 main + 12 quick), each a link to `/converters/<slug>`. Shown on the
+  home page (below the EMI calculator) and on the `/converters` hub page.
+- Header gets a **Land Converter** link.
+- `LandConverterPage.tsx` — reads `:slug`, renders the right converter; "All converters" back link; unknown slug →
+  404 page. Per-page title/description for SEO.
+- `LandResults.tsx` — live output (plan §4.3): R-A-P-D and B-K-D cards, sq. ft. and m² cards, 3×3 all-units grid
+  with an **INPUT** badge on source units, Nepali unit names, "Copy all conversions".
+- Pair converter: editing either box updates the other; swap button flips units; shows "1 X = … Y" both ways.
+- EMI bridge: the calculator now reads `?amount=` and pre-fills the loan amount.
+
+### Verification
+`npm test` — 108 tests pass (18 maths + 10 page tests added: every button links correctly, every converter page
+renders, roll-over cases, two-way pair + swap, price → EMI pre-fill, unknown slug). Lint and build clean.

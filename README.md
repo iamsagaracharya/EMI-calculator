@@ -37,9 +37,27 @@ npm run preview    # serve the production build locally → http://localhost:417
 | Amortization schedule, monthly or yearly, expand/collapse, scrollable on mobile | `AmortizationTable.tsx` |
 | Copy summary, Share (Web Share API → clipboard fallback), Print | `utils/share.ts` |
 | Reset, Recalculate, "inputs changed" notice | `useCalculator.ts` |
+| Land measurement converters — button list on the home page and `/converters`, each opening its own page (`/converters/:slug`) | `features/land/`, `pages/LandConverterPage.tsx` |
 | About, Privacy, Disclaimer, Contact, 404 pages | `pages/StaticPages.tsx` |
 | 60-second promo video (TVC) on the home page with Download button | `features/promo/TvcSection.tsx`, `public/media/`, generator `scripts/tvc/make_tvc.py` |
 | SEO title/description per page, Open Graph tags, favicon, web manifest, robots.txt | `index.html`, `public/` |
+
+## Land converters
+
+Based on [nepali_land_converter_implementation_plan.md](nepali_land_converter_implementation_plan.md). Every input is
+normalised to square feet, then projected to all units (`src/services/land/landConverter.ts`).
+
+| Page | What it does |
+|---|---|
+| `/converters/all-units` | Any value in any of 9 units → all units |
+| `/converters/ropani-aana-paisa-daam` | Hilly compound notation (R-A-P-D) → all units |
+| `/converters/bigha-kattha-dhur` | Terai compound notation (B-K-D) → all units |
+| `/converters/land-price-to-emi` | Area × price per unit = land cost → opens EMI calculator pre-filled (`/?amount=`) |
+| `/converters/<from>-to-<to>` | 12 quick two-way converters (Ropani↔sq. ft., Aana↔m², Bigha↔Ropani, Kattha↔Aana, …) |
+
+Each page shows R-A-P-D and B-K-D breakdowns, sq. ft., m², a 9-unit grid with the input units highlighted, and
+"Copy all conversions". Constants: 1 Ropani = 5,476 sq. ft., 1 Aana = 342.25, 1 Paisa = 85.5625,
+1 Daam = 21.390625, 1 Bigha = 72,900, 1 Kattha = 3,645, 1 Dhur = 182.25, 1 m² = 10.7639104 sq. ft.
 
 ## Tech stack
 

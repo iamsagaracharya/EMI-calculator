@@ -1,12 +1,14 @@
 import { lazy, Suspense, useRef } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Info } from 'lucide-react';
 import { usePageMeta } from '../components/usePageMeta';
 import { CalculatorForm } from '../features/calculator/components/CalculatorForm';
 import { EMIResultCard } from '../features/calculator/components/EMIResultCard';
 import { AmortizationTable } from '../features/calculator/components/AmortizationTable';
-import { useCalculator } from '../features/calculator/useCalculator';
+import { DEFAULT_VALUES, useCalculator } from '../features/calculator/useCalculator';
 import { TvcSection } from '../features/promo/TvcSection';
+import { ConverterButtons } from '../features/land/components/ConverterButtons';
+import { formatNumberNepali } from '../utils/currency';
 
 // Recharts is large; load the chart only once there is a result to show.
 const PrincipalInterestChart = lazy(() =>
@@ -18,7 +20,14 @@ export function CalculatorPage() {
     'EMI Calculator Nepal | Calculate Monthly Loan Installments',
     'Free EMI calculator for Nepal. Estimate monthly installments, total interest and repayment schedule for home, car, bike, personal and business loans in NPR.',
   );
-  const calc = useCalculator();
+  // ?amount=… pre-fills the principal (used by the Land price → EMI converter).
+  const [params] = useSearchParams();
+  const presetAmount = Number(params.get('amount'));
+  const calc = useCalculator(
+    Number.isFinite(presetAmount) && presetAmount > 0
+      ? { ...DEFAULT_VALUES, amount: formatNumberNepali(presetAmount) }
+      : DEFAULT_VALUES,
+  );
   const resultsRef = useRef<HTMLDivElement>(null);
 
   const handleSubmit = () => {
@@ -83,6 +92,10 @@ export function CalculatorPage() {
             </p>
           </aside>
         </div>
+      </div>
+
+      <div className="card mt-12 p-5 md:p-6">
+        <ConverterButtons />
       </div>
 
       <TvcSection />
