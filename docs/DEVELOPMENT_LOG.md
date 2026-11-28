@@ -277,3 +277,25 @@ Edit the `VO` list (voiceover lines + start times) or the `scene_*` functions to
 - Made repo public; set Vite `base` to `/EMI-calculator/`, router basename, relative manifest paths.
 - Build copies index.html to 404.html for SPA deep links.
 - Added `.github/workflows/deploy.yml` (test, build, deploy on push to main).
+
+---
+
+## Session 3 — 28 November 2026: Fix video not playing / empty download
+
+**Symptom:** the TVC didn't play and the downloaded file wasn't a video.
+
+**Cause:** the app's base path had been changed to `/EMI-calculator/` (for GitHub Pages, in `vite.config.ts`),
+but `TvcSection.tsx` used hard-coded root URLs (`/media/emi-nepal-tvc.mp4`). Those returned **404**, so the player
+had nothing to play and the "download" saved an error response instead of the MP4.
+
+**Fix:**
+- `src/features/promo/TvcSection.tsx`: video and poster URLs are now built from `import.meta.env.BASE_URL`, so
+  they work at `/`, `/EMI-calculator/`, or any other base.
+- `public/manifest.webmanifest`: checked — already uses relative paths, no change needed.
+- `.gitignore`: added `__pycache__/` and `*.pyc`; removed the accidentally tracked
+  `scripts/tvc/__pycache__` from git (file stays on disk).
+
+**Verified:** old URL → 404; new URL in the production build (`vite preview`) → 200 `video/mp4`, 2,426,996 bytes,
+recognised as a valid MP4. 79 tests pass, build and lint clean.
+
+**Rule for future code:** never hard-code `/…` URLs for files in `public/`; prefix with `import.meta.env.BASE_URL`.
