@@ -320,3 +320,19 @@ recognised as a valid MP4. 79 tests pass, build and lint clean.
   now query inputs by role `textbox`, because "Annual interest rate" also matches the slider's label.
 
 **Verified:** 80 tests pass, lint and build clean.
+
+---
+
+## Session 5 — 28 November 2026: Manual entry field below each slider
+
+**Request:** show the field for entering a value manually below the slider.
+
+**Changes** (`src/features/calculator/components/CalculatorForm.tsx`)
+- **Interest rate:** heading → slider → "Or enter manually" input (with `%` suffix and an "e.g. 8.5" placeholder).
+- **Loan tenure:** heading with the Years/Months toggle on the same row → slider → "Or enter manually (in years /
+  months)" input → tenure hint ("20 years · 240 monthly installments") or error.
+- Each input is announced with both its heading and its label (`aria-labelledby`), e.g. "Annual interest rate
+  (% per year) Or enter manually". Errors stay linked via `aria-describedby`.
+- Slider and input remain in sync in both directions.
+
+**Verified:** 80 tests pass, lint and build clean.

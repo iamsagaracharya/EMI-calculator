@@ -98,24 +98,9 @@ export function CalculatorForm({ values, errors, input, hasResult, onChange, onL
       </div>
 
       <div className="mb-5">
-        <label htmlFor="rate" className="mb-1.5 block text-sm font-medium">
+        <p id="rate-heading" className="mb-1 text-sm font-medium">
           Annual interest rate (% per year)
-        </label>
-        <div className="relative">
-          <input
-            id="rate"
-            name="rate"
-            className="input pr-10 tabular-nums"
-            inputMode="decimal"
-            autoComplete="off"
-            value={values.rate}
-            onChange={(e) => onChange('rate', e.target.value)}
-            aria-invalid={!!errors.annualInterestRate}
-            aria-describedby={errors.annualInterestRate ? 'rate-error' : undefined}
-          />
-          <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-muted">%</span>
-        </div>
-        <FieldError id="rate-error" message={errors.annualInterestRate} />
+        </p>
         <RangeSlider
           id="rate-slider"
           label="Annual interest rate slider"
@@ -126,24 +111,33 @@ export function CalculatorForm({ values, errors, input, hasResult, onChange, onL
           onChange={(v) => onChange('rate', String(Math.round(v * 100) / 100))}
           format={(v) => `${v}%`}
         />
+        <label id="rate-manual" htmlFor="rate" className="mt-3 mb-1.5 block text-sm text-muted">
+          Or enter manually
+        </label>
+        <div className="relative">
+          <input
+            id="rate"
+            name="rate"
+            className="input pr-10 tabular-nums"
+            inputMode="decimal"
+            autoComplete="off"
+            placeholder="e.g. 8.5"
+            value={values.rate}
+            onChange={(e) => onChange('rate', e.target.value)}
+            aria-labelledby="rate-heading rate-manual"
+            aria-invalid={!!errors.annualInterestRate}
+            aria-describedby={errors.annualInterestRate ? 'rate-error' : undefined}
+          />
+          <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-muted">%</span>
+        </div>
+        <FieldError id="rate-error" message={errors.annualInterestRate} />
       </div>
 
       <div className="mb-6">
-        <label htmlFor="tenure" className="mb-1.5 block text-sm font-medium">
-          Loan tenure
-        </label>
-        <div className="flex gap-2">
-          <input
-            id="tenure"
-            name="tenure"
-            className="input tabular-nums"
-            inputMode="decimal"
-            autoComplete="off"
-            value={values.tenure}
-            onChange={(e) => onChange('tenure', e.target.value)}
-            aria-invalid={!!errors.termMonths}
-            aria-describedby={errors.termMonths ? 'tenure-error' : tenureHint ? 'tenure-hint' : undefined}
-          />
+        <div className="mb-1 flex items-center justify-between gap-2">
+          <p id="tenure-heading" className="text-sm font-medium">
+            Loan tenure
+          </p>
           <div role="radiogroup" aria-label="Tenure unit" className="flex shrink-0 rounded-lg border border-border p-1">
             {(['years', 'months'] as TenureUnit[]).map((u) => (
               <button
@@ -152,7 +146,7 @@ export function CalculatorForm({ values, errors, input, hasResult, onChange, onL
                 role="radio"
                 aria-checked={values.tenureUnit === u}
                 onClick={() => onChange('tenureUnit', u)}
-                className={`rounded-md px-3 text-sm font-medium capitalize ${
+                className={`min-h-8 rounded-md px-3 text-sm font-medium capitalize ${
                   values.tenureUnit === u ? 'bg-primary text-white' : 'text-muted hover:text-text'
                 }`}
               >
@@ -161,15 +155,6 @@ export function CalculatorForm({ values, errors, input, hasResult, onChange, onL
             ))}
           </div>
         </div>
-        {errors.termMonths ? (
-          <FieldError id="tenure-error" message={errors.termMonths} />
-        ) : (
-          tenureHint && (
-            <p id="tenure-hint" className="mt-1.5 text-sm text-muted">
-              {formatTenure(input.termMonths)} · {tenureHint}
-            </p>
-          )
-        )}
         <RangeSlider
           id="tenure-slider"
           label={`Loan tenure slider in ${values.tenureUnit}`}
@@ -180,6 +165,31 @@ export function CalculatorForm({ values, errors, input, hasResult, onChange, onL
           onChange={(v) => onChange('tenure', String(v))}
           format={(v) => (values.tenureUnit === 'years' ? `${v} yr` : `${v} mo`)}
         />
+        <label id="tenure-manual" htmlFor="tenure" className="mt-3 mb-1.5 block text-sm text-muted">
+          Or enter manually (in {values.tenureUnit})
+        </label>
+        <input
+          id="tenure"
+          name="tenure"
+          className="input tabular-nums"
+          inputMode="decimal"
+          autoComplete="off"
+          placeholder={values.tenureUnit === 'years' ? 'e.g. 20' : 'e.g. 240'}
+          value={values.tenure}
+          onChange={(e) => onChange('tenure', e.target.value)}
+          aria-labelledby="tenure-heading tenure-manual"
+          aria-invalid={!!errors.termMonths}
+          aria-describedby={errors.termMonths ? 'tenure-error' : tenureHint ? 'tenure-hint' : undefined}
+        />
+        {errors.termMonths ? (
+          <FieldError id="tenure-error" message={errors.termMonths} />
+        ) : (
+          tenureHint && (
+            <p id="tenure-hint" className="mt-1.5 text-sm text-muted">
+              {formatTenure(input.termMonths)} · {tenureHint}
+            </p>
+          )
+        )}
       </div>
 
       <div className="flex gap-3">
