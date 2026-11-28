@@ -11,6 +11,15 @@
     <meta name="theme-color" content="#12335B" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="manifest" href="/manifest.webmanifest" />
+    <script>
+      // Apply saved theme/language before first paint (no white flash in dark mode).
+      try {
+        var t = localStorage.getItem('emi-nepal-theme');
+        if (t !== 'dark' && t !== 'light') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = t;
+        if (localStorage.getItem('emi-nepal-lang') === 'ne') document.documentElement.lang = 'ne';
+      } catch (e) {}
+    </script>
 
     <!-- Open Graph / social. Set the canonical + og:url to your production domain before launch. -->
     <meta property="og:type" content="website" />
@@ -21,7 +30,7 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet" />
   </head>
   <body>
     <noscript>EMI Nepal needs JavaScript to calculate your EMI.</noscript>

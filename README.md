@@ -1,6 +1,6 @@
 # EMI Nepal
 
-A fast, private, mobile-first loan EMI calculator for Nepali borrowers. Enter a loan amount, annual interest rate and tenure to see the monthly EMI, total interest, total repayment, a principal-vs-interest chart and a full amortization schedule — all in Nepalese Rupees with Nepali comma grouping (`Rs. 50,00,000`).
+A fast, private, mobile-first loan EMI calculator and land measurement converter for Nepal. The home page (`/`) shows two buttons — **EMI Calculator** (`/emi`) and **Land Converter** (`/converters`) — each with its feature list. Enter a loan amount, annual interest rate and tenure to see the monthly EMI, total interest, total repayment, a principal-vs-interest chart and a full amortization schedule — all in Nepalese Rupees with Nepali comma grouping (`Rs. 50,00,000`).
 
 No login, no backend. All calculations run in the browser.
 
@@ -52,7 +52,7 @@ normalised to square feet, then projected to all units (`src/services/land/landC
 | `/converters/all-units` | Any value in any of 9 units → all units |
 | `/converters/ropani-aana-paisa-daam` | Hilly compound notation (R-A-P-D) → all units |
 | `/converters/bigha-kattha-dhur` | Terai compound notation (B-K-D) → all units |
-| `/converters/land-price-to-emi` | Area × price per unit = land cost → opens EMI calculator pre-filled (`/?amount=`) |
+| `/converters/land-price-to-emi` | Area × price per unit = land cost → opens EMI calculator pre-filled (`/emi?amount=`) |
 | `/converters/<from>-to-<to>` | 12 quick two-way converters (Ropani↔sq. ft., Aana↔m², Bigha↔Ropani, Kattha↔Aana, …) |
 
 Each page shows R-A-P-D and B-K-D breakdowns, sq. ft., m², a 9-unit grid with the input units highlighted, and

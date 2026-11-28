@@ -47,15 +47,25 @@ const trimNumber = (n: number): string => {
  * Compact words: 50,000 -> "50 thousand", 5,00,000 -> "5 lakh",
  * 1,00,00,000 -> "1 crore", 1,25,00,000 -> "1.25 crore".
  */
-export function formatCompactNPR(value: number, { symbol = true }: { symbol?: boolean } = {}): string {
+export interface CompactWords {
+  thousand: string;
+  lakh: string;
+  crore: string;
+}
+const EN_WORDS: CompactWords = { thousand: 'thousand', lakh: 'lakh', crore: 'crore' };
+
+export function formatCompactNPR(
+  value: number,
+  { symbol = true, words = EN_WORDS }: { symbol?: boolean; words?: CompactWords } = {},
+): string {
   if (!Number.isFinite(value)) return '—';
   const abs = Math.abs(value);
   const sign = value < 0 ? '-' : '';
   const prefix = symbol ? 'Rs. ' : '';
   let body: string;
-  if (abs >= 1e7) body = `${trimNumber(abs / 1e7)} crore`;
-  else if (abs >= 1e5) body = `${trimNumber(abs / 1e5)} lakh`;
-  else if (abs >= 1e3) body = `${trimNumber(abs / 1e3)} thousand`;
+  if (abs >= 1e7) body = `${trimNumber(abs / 1e7)} ${words.crore}`;
+  else if (abs >= 1e5) body = `${trimNumber(abs / 1e5)} ${words.lakh}`;
+  else if (abs >= 1e3) body = `${trimNumber(abs / 1e3)} ${words.thousand}`;
   else body = trimNumber(abs);
   return `${sign}${prefix}${body}`;
 }

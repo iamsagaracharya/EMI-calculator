@@ -378,3 +378,66 @@ main page, and open each converter on its own page through a link.
 ### Verification
 `npm test` — 108 tests pass (18 maths + 10 page tests added: every button links correctly, every converter page
 renders, roll-over cases, two-way pair + swap, price → EMI pre-fill, unknown slug). Lint and build clean.
+
+---
+
+## Session 7 — 28 November 2026: Main page = two tool buttons
+
+**Request:** the main page should list the features and show only two buttons — EMI Calculator and Land
+Converter — with nothing else on it.
+
+**Changes**
+- New `src/pages/HomePage.tsx` at `/`: title + tagline and two large button cards. Each card lists that tool's
+  features and links to it:
+  - **EMI Calculator** → `/emi`
+  - **Land Converter** → `/converters`
+- The EMI calculator moved from `/` to **`/emi`** (`router.tsx`). The converter button list was removed from the
+  calculator page (it lives on `/converters`). The promo video stays on the `/emi` page.
+- Header nav: Home · EMI Calculator · Land Converter · About · Disclaimer · Contact.
+- "Land price → EMI" now opens `/emi?amount=…`. The 404 page links to the home page.
+- Test: the home page has exactly two links, pointing to `/emi` and `/converters`, and clicking one opens the
+  right page.
+
+**Verified:** 108 tests pass, lint and build clean.
+
+---
+
+## Session 8 — 28 November 2026: Nepali / English language + dark / light theme
+
+**Request:** let users choose Nepali or English, and a dark or light theme.
+
+### Language
+- `src/i18n/dictionary.ts` — every UI string in English (`en`) and Nepali (`ne`). The `ne` object is typed
+  `Dict = typeof en`, so TypeScript refuses to build if a Nepali string is missing.
+- `src/i18n/context.ts` / `Providers.tsx` — `useI18n()` returns `{ lang, setLang, t }`. The choice is saved in
+  `localStorage` (`emi-nepal-lang`) and sets `<html lang>`.
+- Translated: header, footer, home page, EMI calculator (form, slider labels, validation errors, results, chart,
+  schedule, video section), all land converter pages, About / Privacy / Disclaimer / Contact / 404, page titles.
+- Validation messages stay English in the pure calculation module; the UI maps them through
+  `t.calc.errors` (test checks every message has a Nepali version).
+- Lakh / crore words are localised (`formatCompactNPR(..., { words })`: हजार / लाख / करोड).
+- Digits stay 0-9 in both languages (common in Nepali banking; keeps numbers copy-paste friendly).
+- English mode shows Nepali land-unit names in brackets; Nepali mode shows Nepali names only.
+- Not translated (by design): copied/shared summary text and the video voiceover (English; Nepali mode says so).
+- Font: Noto Sans Devanagari added for Nepali text.
+
+### Theme
+- `src/index.css` — `:root[data-theme='dark']` overrides the same colour tokens, so every component follows
+  automatically. Headings (`text-primary`) are lifted to a light blue for contrast on dark backgrounds.
+- Dark chart colours `#5B9BEA` / `#C77D22` re-validated for colour-blind separation on the dark surface (all checks
+  pass); chart tooltip/legend use theme colours.
+- `index.html` inline script applies the saved theme (or the device's light/dark setting) **before first paint**, so
+  there is no white flash. Choice saved as `emi-nepal-theme`; browser `theme-color` follows it.
+
+### Controls
+`src/components/settings/SettingsControls.tsx` in the header (desktop and mobile): **EN | नेपाली** toggle
+(`aria-pressed`) and a sun/moon theme button with a descriptive label. Desktop nav now appears from the `lg`
+breakpoint so the header fits with the new controls.
+
+### Privacy
+Privacy page updated: only language and theme preferences are stored in the browser; calculations are never saved.
+
+### Verification
+114 tests pass (6 new: switch language and back, saved language on load, full calculation + Nepali error
+messages, every validation message translated, theme toggle + saved, theme from pre-paint script). Lint and build
+clean.

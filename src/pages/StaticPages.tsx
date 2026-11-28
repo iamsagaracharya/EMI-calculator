@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { usePageMeta } from '../components/usePageMeta';
+import { useI18n } from '../i18n/context';
 
 function PageShell({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -14,14 +15,64 @@ function PageShell({ title, children }: { title: string; children: ReactNode }) 
 export const DISCLAIMER_TEXT =
   "This calculator provides an estimate based on the loan amount, annual interest rate, and repayment period entered. It assumes a fixed annual interest rate and monthly reducing-balance repayments. Actual installment amounts, fees, insurance, rounding, and repayment terms may differ according to your lender's rules and loan agreement. This tool is for informational purposes and is not a loan offer or financial advice.";
 
+const DISCLAIMER_TEXT_NE =
+  'यो क्याल्कुलेटरले तपाईंले लेखेको कर्जा रकम, वार्षिक ब्याजदर र भुक्तानी अवधिको आधारमा अनुमान मात्र दिन्छ। यसले स्थिर वार्षिक ब्याजदर र घट्दो साँवामा मासिक किस्ता मान्छ। वास्तविक किस्ता रकम, शुल्क, बीमा, राउन्डिङ र भुक्तानीका सर्तहरू तपाईंको बैंक वा वित्तीय संस्थाको नियम र कर्जा सम्झौता अनुसार फरक हुन सक्छन्। यो जानकारीका लागि मात्र हो; कर्जा प्रस्ताव वा वित्तीय सल्लाह होइन।';
+
 export function AboutPage() {
-  usePageMeta('About | EMI Nepal', 'About EMI Nepal, a free and private loan EMI calculator for Nepali borrowers.');
+  const { lang } = useI18n();
+  const ne = lang === 'ne';
+  usePageMeta(
+    ne ? 'हाम्रो बारेमा | EMI Nepal' : 'About | EMI Nepal',
+    ne
+      ? 'EMI Nepal — नेपाली ऋणीहरूका लागि निःशुल्क र गोपनीय EMI क्याल्कुलेटर।'
+      : 'About EMI Nepal, a free and private loan EMI calculator for Nepali borrowers.',
+  );
+
+  if (ne) {
+    return (
+      <PageShell title="EMI Nepal को बारेमा">
+        <p>
+          EMI Nepal नेपालका मानिसहरूका लागि निःशुल्क र सजिलो कर्जा क्याल्कुलेटर हो। यसले तपाईंको मासिक किस्ता (EMI), कुल ब्याज र कुल भुक्तानी
+          अनुमान गर्न मद्दत गर्छ — र कर्जाको पूरा अवधिमा हरेक किस्तामा कति साँवा र कति ब्याज जान्छ भन्ने देखाउँछ। साथै रोपनी, आना, बिघा, कठ्ठा
+          जस्ता जग्गाका एकाइ रूपान्तरण पनि गर्न सकिन्छ।
+        </p>
+        <h2>कसका लागि</h2>
+        <ul>
+          <li>घर र अपार्टमेन्ट किन्नेहरू</li>
+          <li>गाडी, मोटरसाइकल र ईभी किन्नेहरू</li>
+          <li>व्यक्तिगत, व्यवसाय र शिक्षा कर्जा लिनेहरू</li>
+          <li>कर्जा प्रस्ताव तुलना गर्ने वा कर्जा कसरी काम गर्छ बुझ्न चाहने जो कोही</li>
+        </ul>
+        <h2>EMI कसरी निकालिन्छ</h2>
+        <p>स्थिर वार्षिक ब्याजदर र मासिक किस्ताका लागि घट्दो साँवा (reducing-balance) को मानक सूत्र प्रयोग गरिन्छ:</p>
+        <p className="rounded-lg bg-bg p-4 font-mono text-sm">EMI = P × r × (1 + r)ⁿ ÷ ((1 + r)ⁿ − 1)</p>
+        <p>
+          यहाँ <strong>P</strong> कर्जा रकम, <strong>r</strong> मासिक ब्याजदर (वार्षिक दर ÷ 12 ÷ 100) र <strong>n</strong> मासिक किस्ताको सङ्ख्या
+          हो। 0% ब्याजमा EMI = P ÷ n।
+        </p>
+        <p>
+          रकम पैसासम्म राउन्ड गरिन्छ। हरेक महिनाको ब्याज पैसासम्म राउन्ड हुन्छ र अन्तिम किस्ता मिलाएर बाँकी रकम ठीक शून्य बनाइन्छ, त्यसैले कुल
+          रकम र तालिका सधैं मिल्छन्।
+        </p>
+        <h2>गोपनीयता पहिलो</h2>
+        <p>
+          साइन-अप चाहिँदैन, व्यक्तिगत विवरण चाहिँदैन। सबै हिसाब तपाईंकै ब्राउजरमा हुन्छ र तपाईंको विवरण कुनै सर्भरमा पठाइँदैन। हाम्रो{' '}
+          <Link to="/privacy">गोपनीयता नीति</Link> हेर्नुहोस्।
+        </p>
+        <h2>कुनै बैंकसँग सम्बद्ध छैन</h2>
+        <p>
+          EMI Nepal स्वतन्त्र छ र कुनै बैंक वा वित्तीय संस्थाको प्रतिनिधित्व गर्दैन। <Link to="/disclaimer">अस्वीकरण</Link> पढ्नुहोस्।
+        </p>
+      </PageShell>
+    );
+  }
+
   return (
     <PageShell title="About EMI Nepal">
       <p>
         EMI Nepal is a free, simple loan calculator for people in Nepal. It helps you estimate your monthly installment
         (EMI), total interest and total repayment — and see exactly how each payment is split between principal and
-        interest over the life of the loan.
+        interest over the life of the loan. You can also convert Nepali land units such as Ropani, Aana, Bigha and Kattha.
       </p>
       <h2>Who it's for</h2>
       <ul>
@@ -56,7 +107,48 @@ export function AboutPage() {
 }
 
 export function PrivacyPage() {
-  usePageMeta('Privacy Policy | EMI Nepal', 'EMI Nepal privacy policy: calculations happen in your browser and no personal data is collected.');
+  const { lang } = useI18n();
+  const ne = lang === 'ne';
+  usePageMeta(
+    ne ? 'गोपनीयता नीति | EMI Nepal' : 'Privacy Policy | EMI Nepal',
+    ne
+      ? 'EMI Nepal गोपनीयता नीति: हिसाब तपाईंकै ब्राउजरमा हुन्छ र कुनै व्यक्तिगत विवरण सङ्कलन गरिँदैन।'
+      : 'EMI Nepal privacy policy: calculations happen in your browser and no personal data is collected.',
+  );
+
+  if (ne) {
+    return (
+      <PageShell title="गोपनीयता नीति">
+        <p className="text-sm text-muted">अन्तिम अद्यावधिक: 28 नोभेम्बर 2026</p>
+        <h2>सारांश</h2>
+        <ul>
+          <li>खाता वा लगइन चाहिँदैन।</li>
+          <li>हामी तपाईंको नाम, फोन नम्बर, बैंक खाता वा परिचयपत्र माग्दैनौं।</li>
+          <li>सबै कर्जा र जग्गाको हिसाब तपाईंकै ब्राउजरमा हुन्छ।</li>
+          <li>तपाईंको कर्जा रकम, ब्याजदर र अवधि कुनै सर्भरमा पठाइँदैन।</li>
+        </ul>
+        <h2>तपाईंको उपकरणमा राखिने डाटा</h2>
+        <p>
+          तपाईंले छान्नुभएको भाषा (English वा नेपाली) र थिम (लाइट वा डार्क) मात्र तपाईंकै ब्राउजरको local storage मा राखिन्छ, ताकि अर्को पटक
+          पनि उही देखियोस्। तपाईंको हिसाब सेभ गरिँदैन। ब्राउजर डाटा मेटाएर यी सेटिङ जुनसुकै बेला हटाउन सकिन्छ।
+        </p>
+        <h2>कपी र शेयर</h2>
+        <p>कपी वा शेयर थिच्दा सारांश तपाईंको क्लिपबोर्ड वा उपकरणको शेयर मेनुमा जान्छ। त्यसपछि कहाँ पठाउने तपाईंको निर्णय हो।</p>
+        <h2>एनालिटिक्स</h2>
+        <p>हामी हाल कुनै एनालिटिक्स वा विज्ञापन ट्र्याकर प्रयोग गर्दैनौं। भविष्यमा थपिएमा, लागू गर्नुअघि यो पृष्ठ अद्यावधिक गरिनेछ।</p>
+        <h2>होस्टिङ</h2>
+        <p>
+          हाम्रो होस्टिङ प्रदायकले सुरक्षा र भरपर्दोपनका लागि सामान्य सर्भर लग (जस्तै IP ठेगाना र ब्राउजरको प्रकार) राख्न सक्छ। यी लगमा तपाईंको
+          कर्जा विवरण हुँदैन।
+        </p>
+        <h2>सम्पर्क</h2>
+        <p>
+          प्रश्न भए <Link to="/contact">सम्पर्क पृष्ठ</Link> हेर्नुहोस्।
+        </p>
+      </PageShell>
+    );
+  }
+
   return (
     <PageShell title="Privacy policy">
       <p className="text-sm text-muted">Last updated: 28 November 2026</p>
@@ -64,14 +156,14 @@ export function PrivacyPage() {
       <ul>
         <li>No account or login is required.</li>
         <li>We do not ask for your name, phone number, bank account or identity documents.</li>
-        <li>All loan calculations happen locally in your browser.</li>
+        <li>All loan and land calculations happen locally in your browser.</li>
         <li>Your loan amounts, rates and terms are not sent to any server.</li>
       </ul>
       <h2>Data stored on your device</h2>
       <p>
-        This version of EMI Nepal does not save your calculations. If we add features such as saved scenarios or
-        language preference in future, they will be stored only in your browser's local storage, only when you choose
-        to use them, and you can delete them at any time by clearing your browser data.
+        Only your chosen language (English or Nepali) and theme (light or dark) are saved, in your browser's local
+        storage, so they stay the same next time. Your calculations are not saved. You can remove these settings at any
+        time by clearing your browser data.
       </p>
       <h2>Sharing and copying</h2>
       <p>
@@ -97,7 +189,42 @@ export function PrivacyPage() {
 }
 
 export function DisclaimerPage() {
-  usePageMeta('Disclaimer | EMI Nepal', 'Financial and calculation disclaimer for the EMI Nepal loan calculator.');
+  const { lang } = useI18n();
+  const ne = lang === 'ne';
+  usePageMeta(
+    ne ? 'अस्वीकरण | EMI Nepal' : 'Disclaimer | EMI Nepal',
+    ne ? 'EMI Nepal क्याल्कुलेटरको वित्तीय र हिसाब सम्बन्धी अस्वीकरण।' : 'Financial and calculation disclaimer for the EMI Nepal loan calculator.',
+  );
+
+  if (ne) {
+    return (
+      <PageShell title="अस्वीकरण">
+        <p className="rounded-lg border border-border bg-bg p-4">{DISCLAIMER_TEXT_NE}</p>
+        <h2>क्याल्कुलेटरले के मान्छ</h2>
+        <ul>
+          <li>पूरा अवधिभर स्थिर वार्षिक ब्याजदर।</li>
+          <li>घट्दो साँवामा बराबर मासिक किस्ता।</li>
+          <li>ब्याज मासिक रूपमा वार्षिक दर ÷ 12 अनुसार।</li>
+          <li>सेवा शुल्क, प्रशोधन शुल्क, बीमा, अग्रिम भुक्तानी वा ढिला भुक्तानी जरिवाना समावेश छैन।</li>
+        </ul>
+        <h2>तपाईंको बैंकको रकम किन फरक हुन सक्छ</h2>
+        <ul>
+          <li>नेपालमा धेरै कर्जा परिवर्तनशील ब्याजदर (आधार दर + प्रिमियम) मा हुन्छन्, जुन समयसँगै बदलिन्छ।</li>
+          <li>बैंकले दैनिक ब्याज, फरक दिन गणना विधि वा फरक राउन्डिङ प्रयोग गर्न सक्छ।</li>
+          <li>किस्तामा शुल्क, बीमा प्रिमियम र अन्य शुल्क थपिन सक्छ।</li>
+          <li>केही संस्थाले फ्ल्याट ब्याजदर प्रयोग गर्छन्, जुन यहाँ देखाइएको घट्दो साँवा विधिभन्दा महँगो हुन्छ।</li>
+        </ul>
+        <h2>जग्गा रूपान्तरण</h2>
+        <p>जग्गाका एकाइ नेपालको मानक नापी मान अनुसार रूपान्तरण गरिन्छ। कानुनी वा कारोबारका लागि सधैं आफ्नो लालपुर्जा वा मालपोत/नापी कार्यालयमा पुष्टि गर्नुहोस्।</p>
+        <h2>ब्याजदर वा समर्थन होइन</h2>
+        <p>
+          EMI Nepal ले कुनै बैंकको ब्याजदर प्रकाशित गर्दैन र कुनै बैंक वा वित्तीय संस्थासँग सम्बद्ध वा समर्थित छैन। कर्जा लिनुअघि सधैं आफ्नो बैंकसँग
+          सर्त पुष्टि गर्नुहोस् र कर्जा सम्झौता पढ्नुहोस्।
+        </p>
+      </PageShell>
+    );
+  }
+
   return (
     <PageShell title="Disclaimer">
       <p className="rounded-lg border border-border bg-bg p-4">{DISCLAIMER_TEXT}</p>
@@ -115,6 +242,11 @@ export function DisclaimerPage() {
         <li>Fees, insurance premiums and other charges may be added to your installment.</li>
         <li>Some lenders use flat-rate interest, which costs more than the reducing-balance method shown here.</li>
       </ul>
+      <h2>Land conversions</h2>
+      <p>
+        Land units are converted using standard Nepal survey values. For legal or property transactions, always verify
+        with your Lalpurja or the Malpot / Napi office.
+      </p>
       <h2>No rates or endorsements</h2>
       <p>
         EMI Nepal does not publish lender interest rates and is not affiliated with or endorsed by any bank or financial
@@ -125,30 +257,52 @@ export function DisclaimerPage() {
 }
 
 export function ContactPage() {
-  usePageMeta('Contact | EMI Nepal', 'Send feedback or report an issue with EMI Nepal.');
+  const { lang } = useI18n();
+  const ne = lang === 'ne';
+  usePageMeta(ne ? 'सम्पर्क | EMI Nepal' : 'Contact | EMI Nepal', ne ? 'EMI Nepal लाई सुझाव वा समस्या पठाउनुहोस्।' : 'Send feedback or report an issue with EMI Nepal.');
+
+  if (ne) {
+    return (
+      <PageShell title="सम्पर्क र सुझाव">
+        <p>कुनै गल्ती, गलत देखिएको हिसाब वा नयाँ सुविधाको विचार छ? हामीलाई जानकारी दिनुहोस्।</p>
+        <h2>इमेल</h2>
+        <p>
+          <a href="mailto:hello@example.com">hello@example.com</a>
+        </p>
+        <h2>हिसाब सम्बन्धी समस्या पठाउँदा</h2>
+        <p>
+          कृपया कर्जा रकम, वार्षिक ब्याजदर, अवधि र तपाईंले अपेक्षा गरेको रकम (जस्तै बैंकको विवरणबाट) समावेश गर्नुहोस्। खाता नम्बर वा व्यक्तिगत
+          कागजात नपठाउनुहोस्।
+        </p>
+      </PageShell>
+    );
+  }
+
   return (
     <PageShell title="Contact & feedback">
-      <p>
-        Found a bug, a calculation that looks wrong, or have an idea for a feature? We'd love to hear from you.
-      </p>
+      <p>Found a bug, a calculation that looks wrong, or have an idea for a feature? We'd love to hear from you.</p>
       <h2>Email</h2>
       <p>
         {/* TODO: replace with your project's public contact address before launch. */}
         <a href="mailto:hello@example.com">hello@example.com</a>
       </p>
       <h2>When reporting a calculation issue</h2>
-      <p>Please include the loan amount, annual interest rate, tenure, and the figure you expected (for example, from your bank's statement). Do not send account numbers or personal documents.</p>
+      <p>
+        Please include the loan amount, annual interest rate, tenure, and the figure you expected (for example, from your
+        bank's statement). Do not send account numbers or personal documents.
+      </p>
     </PageShell>
   );
 }
 
 export function NotFoundPage() {
-  usePageMeta('Page not found | EMI Nepal');
+  const { t } = useI18n();
+  usePageMeta(t.notFound.metaTitle);
   return (
-    <PageShell title="Page not found">
-      <p>That page doesn't exist.</p>
+    <PageShell title={t.notFound.title}>
+      <p>{t.notFound.body}</p>
       <p>
-        <Link to="/">Go to the EMI calculator</Link>
+        <Link to="/">{t.notFound.link}</Link>
       </p>
     </PageShell>
   );

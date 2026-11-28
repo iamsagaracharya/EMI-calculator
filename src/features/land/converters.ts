@@ -1,3 +1,4 @@
+import type { Dict } from '../../i18n/dictionary';
 import type { LandUnit } from '../../services/land/landConverter';
 import { UNIT_LABELS } from '../../services/land/landConverter';
 
@@ -63,3 +64,12 @@ export const ALL_CONVERTERS = [...MAIN_CONVERTERS, ...PAIR_CONVERTERS];
 export const findConverter = (slug?: string) => ALL_CONVERTERS.find((c) => c.slug === slug);
 
 export const converterPath = (slug: string) => `/converters/${slug}`;
+
+
+/** Localised title/description for a converter. */
+export function converterText(c: ConverterDef, t: Dict): { title: string; description: string } {
+  if (c.kind === 'pair') {
+    return { title: t.land.pairTitle(t.units[c.from], t.units[c.to]), description: t.land.pairDesc(t.units[c.from], t.units[c.to]) };
+  }
+  return t.land.converters[c.slug] ?? { title: c.title, description: c.description };
+}

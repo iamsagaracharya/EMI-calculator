@@ -5,6 +5,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { LandConverterPage } from './LandConverterPage';
 import { ConvertersHubPage } from './ConvertersHubPage';
 import { CalculatorPage } from './CalculatorPage';
+import { HomePage } from './HomePage';
 import { ALL_CONVERTERS } from '../features/land/converters';
 
 function renderAt(path: string) {
@@ -12,7 +13,8 @@ function renderAt(path: string) {
   render(
     <MemoryRouter initialEntries={[path]}>
       <Routes>
-        <Route path="/" element={<CalculatorPage />} />
+        <Route path="/" element={<HomePage />} />
+        <Route path="/emi" element={<CalculatorPage />} />
         <Route path="/converters" element={<ConvertersHubPage />} />
         <Route path="/converters/:slug" element={<LandConverterPage />} />
       </Routes>
@@ -38,9 +40,15 @@ describe('Converters hub', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Bigha-Kattha-Dhur' })).toBeInTheDocument();
   });
 
-  it('home page also shows the converter buttons', () => {
-    renderAt('/');
-    expect(screen.getByRole('link', { name: /All-units land converter/ })).toBeInTheDocument();
+  it('home page shows only the two tool buttons, which open their pages', async () => {
+    const user = renderAt('/');
+    const links = screen.getAllByRole('link');
+    expect(links).toHaveLength(2);
+    expect(screen.getByRole('link', { name: /EMI Calculator/ })).toHaveAttribute('href', '/emi');
+    expect(screen.getByRole('link', { name: /Land Converter/ })).toHaveAttribute('href', '/converters');
+    expect(screen.getByText(/Month-by-month repayment schedule/)).toBeInTheDocument();
+    await user.click(screen.getByRole('link', { name: /Land Converter/ }));
+    expect(screen.getByRole('heading', { level: 1, name: /Land measurement converters/ })).toBeInTheDocument();
   });
 });
 
